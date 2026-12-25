@@ -71,7 +71,7 @@
                 <ImageView
                     android:id="@+id/result"
                     android:layout_width="match_parent"
-                    android:layout_height="28dp"
+                    android:layout_height="match_parent"
                     android:scaleType="fitStart"
                     android:src="@drawable/preview_result"
                     android:tint="@color/preview_text" />

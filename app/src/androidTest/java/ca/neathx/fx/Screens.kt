@@ -72,7 +72,7 @@ class Screens {
         device.executeShellCommand("settings put global animator_duration_scale 10")
         val swap = device.findObject(By.desc("Swap currencies")).visibleCenter
         device.executeShellCommand("input tap ${swap.x} ${swap.y}")
-        shot("03-swapping", 700)
+        for (i in 1..4) shot("03-swapping$i", 350)
         Thread.sleep(6000)
         device.executeShellCommand("settings put global animator_duration_scale 1")
         shot("04-swapped")

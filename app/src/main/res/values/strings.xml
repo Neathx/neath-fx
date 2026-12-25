@@ -4,7 +4,7 @@
     <string name="widget_name">Currency converter</string>
     <string name="widget_desc">Converts THB to CAD, or any pair. Tap the notes to count cash.</string>
     <string name="widget_hint">Tap notes to add them up</string>
-    <string name="widget_status">Just now</string>
+    <string name="widget_status">9:41</string>
     <string name="swap">Swap currencies</string>
     <string name="refresh">Refresh rates</string>
     <string name="clear">Clear amount</string>

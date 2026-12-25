@@ -1,6 +1,7 @@
 package ca.neathx.fx
 
 import android.content.Context
+import android.text.format.DateUtils
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
@@ -358,13 +359,21 @@ object Fx {
         }
     }
 
-    /** For the widget, where it sits beside the refresh button. */
-    fun shortStatus(s: State): String = when {
+    /**
+     * For the widget, beside the refresh button. A clock time or date, because
+     * the widget isn't redrawn often enough for "5m ago" to stay true.
+     */
+    fun shortStatus(c: Context, s: State): String = when {
         s.loading -> "Updating…"
         s.rates.isEmpty() -> "Go online"
-        s.lastFetchFailed -> "Offline, ${ago(s.fetchedAt)}"
-        else -> ago(s.fetchedAt).replaceFirstChar { it.uppercase() }
+        s.lastFetchFailed -> "Offline, ${at(c, s.fetchedAt)}"
+        else -> at(c, s.fetchedAt)
     }
+
+    private fun at(c: Context, ms: Long): String = DateUtils.formatDateTime(
+        c, ms,
+        if (DateUtils.isToday(ms)) DateUtils.FORMAT_SHOW_TIME else DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_ALL,
+    )
 
     fun status(s: State): String = when {
         s.loading -> "Updating…"

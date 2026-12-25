@@ -9,7 +9,8 @@
         android:id="@+id/item_flag_box"
         android:layout_width="44dp"
         android:layout_height="30dp"
-        android:background="@drawable/round_6">
+        android:background="@drawable/round_6"
+        android:foreground="@drawable/flag_edge">
 
         <ImageView
             android:id="@+id/item_flag"

@@ -114,7 +114,12 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_marginStart="10dp"
-            android:layout_weight="1"
+            android:layout_weight="1">
+
+        <LinearLayout
+            android:id="@+id/status_box"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
             android:gravity="center_vertical|end"
             android:orientation="vertical">
 
@@ -126,6 +131,7 @@
             <TextView
                 android:id="@+id/trend"
                 style="@style/WidgetNote" />
+        </LinearLayout>
         </LinearLayout>
 
         <ImageButton
@@ -190,7 +196,7 @@
                 <ImageView
                     android:id="@+id/result"
                     android:layout_width="match_parent"
-                    android:layout_height="38dp"
+                    android:layout_height="match_parent"
                     android:scaleType="fitStart"
                     android:src="@drawable/preview_result"
                     android:tint="@color/preview_text" />

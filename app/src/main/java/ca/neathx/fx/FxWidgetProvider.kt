@@ -77,9 +77,9 @@ class FxWidgetProvider : AppWidgetProvider() {
 
         // Smallest size in dp at which each layout fits.
         private const val WIDE = 250f
+        private const val ROOMY = 310f
         private const val MEDIUM_HEIGHT = 118f
         private const val LARGE_HEIGHT = 200f
-        private const val TALL_HEIGHT = 270f
 
         /** Redraws every placed widget from the saved state. */
         fun updateAll(context: Context) {
@@ -98,23 +98,29 @@ class FxWidgetProvider : AppWidgetProvider() {
                         h < LARGE_HEIGHT -> R.layout.widget_medium
                         else -> R.layout.widget_large
                     }
-                    manager.updateAppWidget(id, build(context, layout, art(context)))
+                    val views = build(context, layout, art(context))
+                    if (w < ROOMY) views.setViewVisibility(R.id.status_box, View.GONE)
+                    manager.updateAppWidget(id, views)
                 }
             }
         }
 
         private fun responsive(context: Context): RemoteViews {
             val art = art(context)
-            return RemoteViews(
-                mapOf(
-                    SizeF(100f, 40f) to build(context, R.layout.widget_small, art),
-                    SizeF(WIDE, MEDIUM_HEIGHT) to build(context, R.layout.widget_medium, art),
-                    SizeF(WIDE, LARGE_HEIGHT) to build(context, R.layout.widget_large, art),
-                    SizeF(WIDE, TALL_HEIGHT) to build(context, R.layout.widget_large, art).apply {
-                        setViewLayoutHeight(R.id.result, 56f, TypedValue.COMPLEX_UNIT_DIP)
-                    },
-                )
+            val sizes = mutableMapOf(
+                SizeF(100f, 40f) to build(context, R.layout.widget_small, art),
+                SizeF(WIDE, MEDIUM_HEIGHT) to build(context, R.layout.widget_medium, art),
             )
+            // The taller the widget, the bigger the converted amount. 0 means "use what's left".
+            for ((height, lettering) in listOf(LARGE_HEIGHT to 0f, 226f to 38f, 270f to 56f)) {
+                for (width in listOf(WIDE, ROOMY)) {
+                    sizes[SizeF(width, height)] = build(context, R.layout.widget_large, art).apply {
+                        if (lettering > 0) setViewLayoutHeight(R.id.result, lettering, TypedValue.COMPLEX_UNIT_DIP)
+                        if (width < ROOMY) setViewVisibility(R.id.status_box, View.GONE)
+                    }
+                }
+            }
+            return RemoteViews(sizes)
         }
 
         fun art(context: Context): Bitmap = Notes.engraving(Fx.load(context).to, 720, 270, 1.3f)
@@ -199,7 +205,7 @@ class FxWidgetProvider : AppWidgetProvider() {
                 v.setOnClickPendingIntent(CELLS[i], broadcast(context, ACTION_ADD, 10 + i, note.value))
             }
 
-            v.setTextViewText(R.id.status, Fx.shortStatus(s))
+            v.setTextViewText(R.id.status, Fx.shortStatus(context, s))
             v.setTextViewText(R.id.trend, Fx.shortTrend(Fx.history(context, s.from, s.to)).orEmpty())
 
             val open = PendingIntent.getActivity(
