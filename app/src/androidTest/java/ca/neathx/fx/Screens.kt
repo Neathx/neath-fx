@@ -16,6 +16,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -161,6 +162,14 @@ class Screens {
         widget("w10-unlisted", R.layout.widget_large, 300, 210, true)
     }
 
+    /** The launcher may reload on its first page when dark mode changes, so look on the next one too. */
+    private fun findWidget(text: String): UiObject2 {
+        device.wait(Until.findObject(By.text(text)), 2000)?.let { return it }
+        val y = device.displayHeight / 2
+        device.swipe(device.displayWidth * 9 / 10, y, device.displayWidth / 10, y, 12)
+        return requireNotNull(device.wait(Until.findObject(By.text(text)), 4000)) { "widget is gone" }
+    }
+
     /** The real thing: pin the widget, then tap notes on the emulator's home screen. */
     @Test fun f_homeScreen() {
         open(mode = Fx.Mode.AUTO)
@@ -187,10 +196,12 @@ class Screens {
         shot("h2-counted", 1200)
         assertEquals(1600.0, Fx.count(app), 0.0)
         device.executeShellCommand("cmd uimode night yes")
-        shot("h3-home-night", 2500)
+        Thread.sleep(2500)
+        findWidget("1,600 THB")
+        shot("h3-home-night")
         device.executeShellCommand("cmd uimode night no")
-        Thread.sleep(1500)
-        device.findObject(By.text("1,600 THB")).click()
+        Thread.sleep(2500)
+        findWidget("1,600 THB").click()
         device.wait(Until.hasObject(By.desc("Swap currencies").pkg(app.packageName).clazz("android.widget.ImageButton")), 5000)
         shot("h4-opened-from-widget", 2000)
     }

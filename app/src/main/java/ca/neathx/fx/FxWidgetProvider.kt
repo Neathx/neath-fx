@@ -81,6 +81,9 @@ class FxWidgetProvider : AppWidgetProvider() {
         private const val MEDIUM_HEIGHT = 118f
         private const val LARGE_HEIGHT = 200f
 
+        @Volatile
+        private var lastLettering: Pair<String, Bitmap>? = null
+
         /** Redraws every placed widget from the saved state. */
         fun updateAll(context: Context) {
             val manager = AppWidgetManager.getInstance(context)
@@ -130,6 +133,8 @@ class FxWidgetProvider : AppWidgetProvider() {
          * app's fonts, so it goes over as a white picture that gets tinted and scaled.
          */
         private fun lettering(context: Context, text: String): Bitmap {
+            // Every size of the widget shows the same words, so they share one picture.
+            lastLettering?.let { (words, picture) -> if (words == text) return picture }
             val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = Color.WHITE
                 textSize = 130f
@@ -138,6 +143,7 @@ class FxWidgetProvider : AppWidgetProvider() {
             val width = ceil(paint.measureText(text)).toInt() + 4
             return Bitmap.createBitmap(width, 128, Bitmap.Config.ARGB_8888).also {
                 Canvas(it).drawText(text, 0f, 104f, paint)
+                lastLettering = text to it
             }
         }
 
