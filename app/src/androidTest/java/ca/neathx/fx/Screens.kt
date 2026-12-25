@@ -104,7 +104,7 @@ class Screens {
         Thread.sleep(400)
         device.findObject(By.descContains("Thai")).click()
         shot("12-picker")
-        device.findObject(By.clazz("android.widget.EditText")).text = "yen"
+        device.wait(Until.findObject(By.clazz("android.widget.EditText")), 4000)?.text = "yen"
         shot("13-search")
     }
 

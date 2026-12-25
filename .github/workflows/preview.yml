@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   screens:
@@ -36,9 +36,14 @@ jobs:
           profile: pixel_6
           disable-animations: false
           script: ./tools/screens.sh
-      - uses: actions/upload-artifact@v4
+      - name: Save screenshots to the "screenshots" branch
         if: always()
-        with:
-          name: screenshots
-          path: shots
-          if-no-files-found: ignore
+        run: |
+          [ -d shots ] || exit 0
+          cd shots
+          git init -q -b screenshots
+          git config user.name Neathx
+          git config user.email Neathx@users.noreply.github.com
+          git add -A
+          git commit -qm "Screenshots of ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" screenshots
