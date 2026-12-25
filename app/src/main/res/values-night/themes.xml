@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <style name="Theme.NeathFX" parent="android:Theme.DeviceDefault.NoActionBar" />
-    <style name="Base.NeathFX.Dialog" parent="android:Theme.DeviceDefault.Dialog.NoActionBar" />
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="NewApi">
+    <style name="Theme.NeathFX" parent="android:Theme.DeviceDefault.NoActionBar">
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowBackground">@color/window</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
 </resources>

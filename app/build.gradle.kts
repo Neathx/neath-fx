@@ -11,8 +11,9 @@ android {
         applicationId = "ca.neathx.fx"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 3
+        versionName = "2.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     // Fixed debug key (standard "android" password, not a secret) so every
@@ -40,5 +41,11 @@ android {
     }
 }
 
-// No third-party dependencies: networking, JSON and the widget all use the Android framework.
-dependencies {}
+// The app itself has no third-party dependencies. These are only for the tests.
+dependencies {
+    testImplementation("junit:junit:4.13.2")
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test:core:1.6.1")
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
+    androidTestImplementation("androidx.test.uiautomator:uiautomator:2.3.0")
+}

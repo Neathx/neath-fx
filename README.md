@@ -1,35 +1,46 @@
 # Neath FX
 
-An Android home-screen currency widget. It shows **THB → CAD** by default, and you can switch to any currency.
+An Android currency converter where every currency is its own banknote. It starts on **THB to CAD** and handles about 160 currencies, online or off.
 
-## What it does
-- **Widget:** shows the currency pair, the live rate, and a reference table (for THB: 100 / 500 / 1,000 / 5,000 baht in CAD). The amounts adjust to whatever currency you pick. It has a ⇄ swap button and a ↻ refresh button.
-- **Tap the widget:** opens a calculator popup. Type in either box and the other converts as you type. Tap a currency button to search any of ~160 currencies.
-- **Rates:** come from ExchangeRate-API's free endpoint (`open.er-api.com`, no API key needed). They refresh automatically when older than 3 hours. All rates are saved against USD, so any pair still works offline from the last download.
-- **Themes:** Graphite (charcoal and gold), Midnight (navy and mint) and Light. In *Follow phone* mode, the widget switches to Light when your phone's dark mode is off. Change it with the 🎨 button in the calculator.
-- **Flag buttons:** each currency button is the country's flag with the code printed on it, in both the widget and the calculator.
-- **Clear button:** ⊗ beside each amount empties both fields.
-- No third-party libraries. It uses only the Android framework.
+| App | Light | Widget |
+| --- | --- | --- |
+| ![Neath FX in the Graphite theme](docs/app-dark.png) | ![Neath FX in the light theme](docs/app-light.png) | ![The widget on a home screen](docs/widget.png) |
 
-## Get the APK (no Android Studio needed)
-Every push to `main` builds the app on GitHub Actions. Open the repo's **Releases** page on your phone, download `NeathFX.apk` from the latest build and open it to install. You may need to allow installs from your browser. New builds install over the old one.
+## The app
+- **Two banknotes and a keypad.** Type on either note and the other converts live. Each note's engraving is generated from its currency code, so no two currencies look alike.
+- **Sums.** Type `350 + 120 × 2` and it converts the total.
+- **Tip, split and card fee.** Work out a restaurant bill per person, or include your card's foreign transaction fee.
+- **30-day chart.** Drag along the line to see the rate on any day.
+- **Recent pairs** along the top, once you've used more than one.
 
-## Build & install locally
-1. Open this folder in Android Studio (Ladybug or newer). Let Gradle sync. If Studio offers to upgrade AGP, that's fine.
-2. Plug in your phone with USB debugging on, then press **Run**.
-3. Long-press your home screen → **Widgets** → **Neath FX** → drag *Currency converter* onto the screen. It's resizable; 4×3 is a good size.
+## The widget
+- **Tap the notes to count cash.** Each tap adds that note to the total. The notes match the ones people carry, for example 20 to 1,000 baht. The ⊗ button starts again.
+- Tap the big note to open the app on that amount.
+- Resizes from 2×1 up to full width.
 
-Open the app once while you're online, before you travel, so the rates get saved for offline use.
+## Themes
+Graphite, Midnight and Light, for both the app and the widget. *Follow phone* switches with your phone's dark mode.
 
-Requirements: Android 8.0+ (minSdk 26). Targets SDK 35.
+## Offline
+Rates are saved on the phone, so any pair works without a connection. They refresh when they're more than 3 hours old.
 
-## Editing widget themes
-Widget layouts are generated, one per theme. Edit `tools/widget_template.xml` or the palettes in `tools/gen_widget_themes.py`, then run `python3 tools/gen_widget_themes.py`.
+## Install
+Every push to `main` builds the app. Open **Releases** on your phone, download `NeathFX.apk` and open it. You may need to allow installs from your browser. New builds install over the old one. Needs Android 8.0 or newer.
+
+To build it yourself, open the folder in Android Studio and press **Run**.
+
+## Code
+- `Fx.kt`: rates, history, settings and number formatting
+- `Notes.kt`: ink colours, denominations and the engraving
+- `Skin.kt`: theme colours
+- `Sum.kt`: what you're typing, including sums
+- `CalculatorActivity.kt`, `NoteView.kt`, `RateChart.kt`, `Sheet.kt`: the app's screen
+- `FxWidgetProvider.kt`: the widget
+
+The app has no third-party libraries. Pushing any branch other than `main` runs it on an emulator and saves screenshots to the `screenshots` branch.
 
 ## Credits
-Flag images: [flag-icons](https://github.com/lipis/flag-icons) by Panayiotis Lipiridis (MIT). Rates: [ExchangeRate-API](https://www.exchangerate-api.com).
-
-## Files
-- `Fx.kt` — rate download and cache, settings, conversion, number formatting
-- `FxWidgetProvider.kt` — widget drawing, swap/refresh buttons, background refresh
-- `CalculatorActivity.kt` — popup calculator and currency picker
+- Rates: [ExchangeRate-API](https://www.exchangerate-api.com)
+- History: [Frankfurter](https://frankfurter.dev)
+- Flags: [flag-icons](https://github.com/lipis/flag-icons) by Panayiotis Lipiridis (MIT)
+- Typeface: [Archivo](https://github.com/Omnibus-Type/Archivo) (SIL Open Font License, in `licenses/`)

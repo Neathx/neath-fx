@@ -1,4 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="launcher_bg">#FF15181E</color>
+    <color name="launcher_bg">#FF2A1C40</color>
+    <!-- Shown in the widget picker and while the app opens. Live colours come from Skin.kt. -->
+    <color name="window">#FFE6EAEE</color>
+    <color name="preview_bg">#FF15181E</color>
+    <color name="preview_paper">#FF802229</color>
+    <color name="preview_text">#FFFFFFFF</color>
+    <color name="preview_dim">#FFA9B0BB</color>
+    <color name="preview_accent">#FFFFC94D</color>
+    <color name="preview_on_accent">#FF231A00</color>
 </resources>
