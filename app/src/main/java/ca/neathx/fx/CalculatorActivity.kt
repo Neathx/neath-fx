@@ -255,12 +255,16 @@ class CalculatorActivity : Activity() {
         top.setCurrency(state.from, inkFrom, skin, active = typingOnTop)
         bottom.setCurrency(state.to, inkTo, skin, active = !typingOnTop)
         rateText.text = Fx.rateText(state) ?: "No rates yet"
-        statusText.text = Fx.status(state)
+        statusText.text = statusLine(state)
         showTrend(null)
         chart.show(history, skin)
         showRecents()
         showAmounts()
     }
+
+    /** Narrow phones get the short version, so the rate beside it always fits. */
+    private fun statusLine(s: Fx.State) =
+        if (resources.configuration.screenWidthDp < 390) Fx.shortStatus(this, s) else Fx.status(s)
 
     /** What the "to" amount is multiplied by: tip, card fee and splitting the bill. */
     private fun extras() = (1 + tip / 100.0) * (1 + Fx.cardFee(this) / 100) / people
@@ -422,7 +426,7 @@ class CalculatorActivity : Activity() {
         val app = applicationContext
         val (from, to) = state.from to state.to
         Fx.setLoading(app, true)
-        statusText.text = Fx.status(Fx.load(app))
+        statusText.text = statusLine(Fx.load(app))
         Thread {
             val ok = Fx.fetch(app)
             if (ok) Fx.fetchHistory(app, from, to)
