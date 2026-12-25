@@ -51,7 +51,9 @@ class Screens {
         if (Fx.load(app).rates.isEmpty()) assertTrue("rates download", Fx.fetch(app))
         assertTrue("history download $from $to", Fx.fetchHistory(app, from, to))
         app.startActivity(Intent(app, CalculatorActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
-        assertTrue("app opened", device.wait(Until.hasObject(By.desc("Swap currencies").pkg(app.packageName)), 10000))
+        val opened = device.wait(Until.hasObject(By.desc("Swap currencies").pkg(app.packageName)), 15000)
+        if (!opened) shot("failed-to-open", 0)
+        assertTrue("app opened", opened)
         Thread.sleep(500)
     }
 
