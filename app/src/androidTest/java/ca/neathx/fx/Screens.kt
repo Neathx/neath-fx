@@ -50,7 +50,8 @@ class Screens {
         if (Fx.load(app).rates.isEmpty()) assertTrue("rates download", Fx.fetch(app))
         assertTrue("history download $from $to", Fx.fetchHistory(app, from, to))
         app.startActivity(Intent(app, CalculatorActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
-        device.wait(Until.hasObject(By.desc("Swap currencies")), 8000)
+        assertTrue("app opened", device.wait(Until.hasObject(By.desc("Swap currencies").pkg(app.packageName)), 10000))
+        Thread.sleep(500)
     }
 
     private fun press(vararg keys: String) = keys.forEach { k ->
@@ -68,8 +69,12 @@ class Screens {
         open()
         press("1", "2", "5", "0", "Plus", "3", "0", "0")
         shot("02-sum")
-        press("Swap currencies")
-        shot("03-swapping", 150)
+        device.executeShellCommand("settings put global animator_duration_scale 10")
+        val swap = device.findObject(By.desc("Swap currencies")).visibleCenter
+        device.executeShellCommand("input tap ${swap.x} ${swap.y}")
+        shot("03-swapping", 700)
+        Thread.sleep(6000)
+        device.executeShellCommand("settings put global animator_duration_scale 1")
         shot("04-swapped")
     }
 
@@ -141,9 +146,9 @@ class Screens {
         open(mode = Fx.Mode.AUTO)
         widget("w1-large-dark", R.layout.widget_large, 340, 230, true)
         widget("w2-large-light", R.layout.widget_large, 340, 230, false)
-        widget("w3-large-min", R.layout.widget_large, 230, 200, true)
+        widget("w3-large-min", R.layout.widget_large, 250, 200, true)
         widget("w4-medium", R.layout.widget_medium, 340, 150, true)
-        widget("w5-medium-min", R.layout.widget_medium, 230, 118, false)
+        widget("w5-medium-min", R.layout.widget_medium, 250, 118, false)
         widget("w6-small", R.layout.widget_small, 160, 150, true)
         widget("w7-small-min", R.layout.widget_small, 100, 50, false)
         listOf(1000.0, 500.0, 100.0).forEach { Fx.addToCount(app, it) }

@@ -286,16 +286,13 @@ class CalculatorActivity : Activity() {
 
         val total = if (sum.isSum && typed != null) "= ${Fx.money(typed, typedCode)}" else ""
         val fee = Fx.cardFee(this)
-        val parts = listOfNotNull(
-            if (people > 1) "each of $people" else null,
-            if (tip > 0) "$tip% tip" else null,
-            if (fee > 0) "${Fx.fmtAmount(fee)}% card fee" else null,
-        )
+        val included = listOfNotNull(if (tip > 0) "tip" else null, if (fee > 0) "card fee" else null)
+            .joinToString(" and ")
         val extrasLine = when {
-            parts.isEmpty() -> ""
-            people > 1 && parts.size > 1 -> "Each of $people, with " + parts.drop(1).joinToString(" and ")
+            people > 1 && included.isNotEmpty() -> "Each of $people, $included included"
             people > 1 -> "Each of $people"
-            else -> "With " + parts.joinToString(" and ")
+            included.isNotEmpty() -> "${included.replaceFirstChar { it.uppercase() }} included"
+            else -> ""
         }
         // Extras always belong to the bottom note; a running total to the note being typed on.
         top.setDetail(if (typingOnTop) total else "")
@@ -310,7 +307,9 @@ class CalculatorActivity : Activity() {
     }
 
     private fun showTrend(day: Fx.Day?) {
-        trendRow.visibility = if (history.size < 2) View.GONE else View.VISIBLE
+        // Small phones need the height for the notes and keypad.
+        val short = resources.configuration.screenHeightDp < 660
+        trendRow.visibility = if (short || history.size < 2) View.GONE else View.VISIBLE
         trendText.text = if (day == null) {
             Fx.trendText(state.from, history)
         } else {
@@ -550,10 +549,10 @@ class CalculatorActivity : Activity() {
         }
         val empty = sheet.text("No currency matches that.", 15f, 500, skin.dim).apply { setPadding(0, dp(20), 0, 0) }
         sheet.body.addView(search, LinearLayout.LayoutParams(MATCH_PARENT, dp(48)))
-        sheet.body.addView(FrameLayout(this).apply {
+        sheet.body.addView(UpToHeight(this, dp(420)).apply {
             addView(list)
             addView(empty)
-        }, LinearLayout.LayoutParams(MATCH_PARENT, dp(400)).apply { topMargin = dp(8) })
+        }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(8) })
         list.emptyView = empty
 
         val adapter = CurrencyAdapter(all)

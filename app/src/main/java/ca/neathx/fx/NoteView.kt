@@ -40,7 +40,13 @@ object Type {
  * get any narrower.
  */
 class AmountView @JvmOverloads constructor(c: Context, a: AttributeSet? = null) : TextView(c, a) {
-    private val fullSize = textSize
+    /** Largest text size in pixels; the note lowers it when it's short on height. */
+    var fullSize = textSize
+        set(value) {
+            if (field == value) return
+            field = value
+            fit(width)
+        }
     private val measure = Paint()
 
     init {
@@ -161,6 +167,28 @@ class NoteView @JvmOverloads constructor(c: Context, a: AttributeSet? = null) : 
         amount.setTextColor(colors.text)
         clear.setColorFilter(colors.sub)
         flagButton.contentDescription = "${Fx.name(currency)}. Change currency"
+    }
+
+    /** On small phones the note is short, so everything on it tightens up. */
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        if (h == oldh) return
+        val d = resources.displayMetrics.density
+        val roomy = h >= 126 * d
+        val edge = ((if (roomy) 14 else 9) * d).toInt()
+        val row = ((if (roomy) 44 else 36) * d).toInt()
+        post {
+            for (v in listOf(flagButton, name.parent as View)) {
+                v.layoutParams = (v.layoutParams as LayoutParams).apply {
+                    height = row
+                    topMargin = edge
+                }
+            }
+            amount.layoutParams = (amount.layoutParams as LayoutParams).apply {
+                bottomMargin = ((if (roomy) 12 else 7) * d).toInt()
+            }
+            amount.fullSize = minOf(46 * resources.displayMetrics.scaledDensity, (h - row - 2.4f * edge) * .82f)
+        }
     }
 
     fun setDetail(text: String) {

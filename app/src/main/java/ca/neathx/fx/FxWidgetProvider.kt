@@ -7,11 +7,16 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
 import android.os.Build
 import android.os.Bundle
 import android.util.SizeF
+import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
+import kotlin.math.ceil
 
 /**
  * The home-screen widget. Tapping the banknotes along the bottom adds them up,
@@ -71,9 +76,10 @@ class FxWidgetProvider : AppWidgetProvider() {
         private val VALUES = intArrayOf(R.id.val1, R.id.val2, R.id.val3, R.id.val4, R.id.val5)
 
         // Smallest size in dp at which each layout fits.
-        private const val WIDE = 230f
+        private const val WIDE = 250f
         private const val MEDIUM_HEIGHT = 118f
         private const val LARGE_HEIGHT = 200f
+        private const val TALL_HEIGHT = 270f
 
         /** Redraws every placed widget from the saved state. */
         fun updateAll(context: Context) {
@@ -104,11 +110,30 @@ class FxWidgetProvider : AppWidgetProvider() {
                     SizeF(100f, 40f) to build(context, R.layout.widget_small, art),
                     SizeF(WIDE, MEDIUM_HEIGHT) to build(context, R.layout.widget_medium, art),
                     SizeF(WIDE, LARGE_HEIGHT) to build(context, R.layout.widget_large, art),
+                    SizeF(WIDE, TALL_HEIGHT) to build(context, R.layout.widget_large, art).apply {
+                        setViewLayoutHeight(R.id.result, 56f, TypedValue.COMPLEX_UNIT_DIP)
+                    },
                 )
             )
         }
 
-        fun art(context: Context): Bitmap = Notes.engraving(Fx.load(context).to, 720, 270, 1.6f)
+        fun art(context: Context): Bitmap = Notes.engraving(Fx.load(context).to, 720, 270, 1.3f)
+
+        /**
+         * The converted amount in the app's own lettering. Launchers can't load an
+         * app's fonts, so it goes over as a white picture that gets tinted and scaled.
+         */
+        private fun lettering(context: Context, text: String): Bitmap {
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.WHITE
+                textSize = 130f
+                typeface = Type.at(context, if (text.length > 13) 90 else 112, 680)
+            }
+            val width = ceil(paint.measureText(text)).toInt() + 4
+            return Bitmap.createBitmap(width, 128, Bitmap.Config.ARGB_8888).also {
+                Canvas(it).drawText(text, 0f, 104f, paint)
+            }
+        }
 
         /** All three layouts share view ids, so one function fills in whichever is given. */
         fun build(context: Context, layout: Int, art: Bitmap): RemoteViews {
@@ -131,7 +156,7 @@ class FxWidgetProvider : AppWidgetProvider() {
             tint(R.id.hero_art) { it.note(inkTo).line }
             v.setImageViewBitmap(R.id.hero_art, art)
             color(R.id.amount) { it.note(inkTo).sub }
-            color(R.id.result) { it.note(inkTo).text }
+            tint(R.id.result) { it.note(inkTo).text }
             color(R.id.hint) { it.note(inkTo).sub }
             tint(R.id.btn_clear) { it.note(inkTo).sub }
             tint(R.id.swap_bg) { it.accent }
@@ -149,7 +174,9 @@ class FxWidgetProvider : AppWidgetProvider() {
             val counted = Fx.count(context)
             val amount = if (counted > 0) counted else Notes.defaultAmount(s)
             v.setTextViewText(R.id.amount, "${Fx.fmtAmount(amount)} ${s.from}")
-            v.setTextViewText(R.id.result, if (rate == null) "No rates yet" else "${Fx.money(amount * rate, s.to)} ${s.to}")
+            val result = if (rate == null) "No rates yet" else "${Fx.money(amount * rate, s.to)} ${s.to}"
+            v.setImageViewBitmap(R.id.result, lettering(context, result))
+            v.setContentDescription(R.id.result, result)
             v.setTextViewText(
                 R.id.hint,
                 if (counted > 0 || rate == null) Fx.rateText(s).orEmpty() else "Tap notes to add them up",
@@ -172,8 +199,8 @@ class FxWidgetProvider : AppWidgetProvider() {
                 v.setOnClickPendingIntent(CELLS[i], broadcast(context, ACTION_ADD, 10 + i, note.value))
             }
 
-            v.setTextViewText(R.id.status, Fx.status(s))
-            v.setTextViewText(R.id.trend, Fx.trendText(s.from, Fx.history(context, s.from, s.to)).orEmpty())
+            v.setTextViewText(R.id.status, Fx.shortStatus(s))
+            v.setTextViewText(R.id.trend, Fx.shortTrend(Fx.history(context, s.from, s.to)).orEmpty())
 
             val open = PendingIntent.getActivity(
                 context, 0,

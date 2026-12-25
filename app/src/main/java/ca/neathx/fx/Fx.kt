@@ -226,6 +226,13 @@ object Fx {
         }
     }
 
+    /** For the widget: "30 days: +0.6%". */
+    fun shortTrend(days: List<Day>): String? {
+        val t = trend(days) ?: return null
+        val span = days.last().date.toEpochDay() - days.first().date.toEpochDay()
+        return "$span days: " + String.format(Locale.getDefault(), "%+.1f%%", t)
+    }
+
     // ---- Conversion ----
 
     /** How many [to] you get for 1 [from], or null if rates are missing. */
@@ -349,6 +356,14 @@ object Fx {
             min < 48 * 60 -> "${min / 60}h ago"
             else -> "${min / (24 * 60)}d ago"
         }
+    }
+
+    /** For the widget, where it sits beside the refresh button. */
+    fun shortStatus(s: State): String = when {
+        s.loading -> "Updating…"
+        s.rates.isEmpty() -> "Go online"
+        s.lastFetchFailed -> "Offline, ${ago(s.fetchedAt)}"
+        else -> ago(s.fetchedAt).replaceFirstChar { it.uppercase() }
     }
 
     fun status(s: State): String = when {

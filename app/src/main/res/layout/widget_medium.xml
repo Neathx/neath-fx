@@ -61,21 +61,21 @@
                 android:text="1,000 THB"
                 android:textSize="13sp" />
 
-            <TextView
-                android:id="@+id/result"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:layout_weight="1"
-                android:autoSizeMaxTextSize="32sp"
-                android:autoSizeMinTextSize="14sp"
-                android:autoSizeStepGranularity="1sp"
-                android:autoSizeTextType="uniform"
-                android:fontFamily="@font/archivo_bold"
                 android:gravity="center_vertical"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:text="40.21 CAD"
-                android:textColor="@color/preview_text" />
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:id="@+id/result"
+                    android:layout_width="match_parent"
+                    android:layout_height="28dp"
+                    android:scaleType="fitStart"
+                    android:src="@drawable/preview_result"
+                    android:tint="@color/preview_text" />
+            </LinearLayout>
         </LinearLayout>
         <LinearLayout
             android:layout_width="wrap_content"
