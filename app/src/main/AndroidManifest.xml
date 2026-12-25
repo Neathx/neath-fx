@@ -13,11 +13,9 @@
         <activity
             android:name=".CalculatorActivity"
             android:exported="true"
-            android:excludeFromRecents="true"
             android:launchMode="singleTask"
-            android:taskAffinity=""
-            android:theme="@style/Theme.NeathFX.Dialog"
-            android:windowSoftInputMode="stateVisible|adjustResize">
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="stateHidden|adjustNothing">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
